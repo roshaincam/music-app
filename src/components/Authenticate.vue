@@ -14,13 +14,27 @@ const schema = ref({
   name: 'required|min:3|max:100|alpha_spaces',
   email: 'required|min:3|max:100|email',
   age: 'required|min_value:18|max_value:100',
-  password: 'required|min:3|max:100|',
-  confirm_password: 'confirmed:@password',
-  country: 'required|excluded:Antarctica',
-  tos: 'required'
+  password: 'required|min:9|max:100|excluded:password',
+  confirm_password: 'passwords_mismatch:@password',
+  country: 'required|country_excluded:Antarctica',
+  tos: 'tos'
 });
 
+const userData = ref({country:'USA'});
+
+const reg_in_submission = ref(false);
+const reg_show_alert = ref(false);
+const reg_alert_variant = ref("bg-blue-500");
+const reg_alert_msg = ref("Please wait! Your account is being created.");
+
 const register = (values) => {
+  reg_show_alert.value = true;
+  reg_in_submission.value = true;
+  reg_alert_variant.value = "bg-blue-500";
+  reg_alert_msg.value = 'Please wait! Your account is being created.';
+
+  reg_alert_variant.value = "bg-green-500";
+  reg_alert_msg.value = 'Success! Your account has been created.';
   console.log(values);
 };
 
@@ -91,7 +105,8 @@ const register = (values) => {
           </form>
 
           <!-- Registration Form -->
-          <vee-form v-show="tab === 'register' " :validation-schema="schema" @submit="register">
+          <div class="text-white text-center font-bold p-4 rounded mb-4" v-if="reg_show_alert" :class="reg_alert_variant"> {{ reg_alert_msg }}</div>
+          <vee-form v-show="tab === 'register' " :validation-schema="schema" @submit="register" :initial-values="userData">
             <!-- Name -->
             <div class="mb-3">
               <label class="inline-block mb-2">Name</label>
@@ -107,6 +122,7 @@ const register = (values) => {
               <label class="inline-block mb-2">Email</label>
               <vee-field name="email"
                          type="email"
+                         autocomplete="off"
                          class="block w-full py-1.5 px-3 text-gray-800 border border-gray-300 transition duration-500 focus:outline-none focus:border-black rounded"
                          placeholder="Enter Email"
               />
@@ -127,10 +143,18 @@ const register = (values) => {
               <vee-field
                   name="password"
                   type="password"
-                  class="block w-full py-1.5 px-3 text-gray-800 border border-gray-300 transition duration-500 focus:outline-none focus:border-black rounded"
-                  placeholder="Password"
-              />
-              <ErrorMessage class="text-red-600" name="password"/>
+                  :bails="false"
+                  v-slot="{ field, errors }"
+              >
+                <input
+                    class="block w-full py-1.5 px-3 text-gray-800 border border-gray-300 transition duration-500 focus:outline-none focus:border-black rounded"
+                    placeholder="Password"
+                    v-bind="field"
+                />
+                <div class="text-red-600" v-for="error in errors" :key="error">
+                  {{ error }}
+                </div>
+              </vee-field>
             </div>
             <!-- Confirm Password -->
             <div class="mb-3">
@@ -170,7 +194,7 @@ const register = (values) => {
             </div>
             <button
                 type="submit"
-                class="block w-full bg-purple-600 text-white py-1.5 px-3 rounded transition hover:bg-purple-700">Submit</button>
+                class="block w-full bg-purple-600 text-white py-1.5 px-3 rounded transition hover:bg-purple-700" :disabled="reg_in_submission">Submit</button>
           </vee-form>
         </div>
       </div>
